@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌍 Roteiro Europa 2026 — Dashboard Rev.02</title>
+<style>
+:root {
+  --bg:#0D1B2A; --card:#152232; --card2:#1C2E42; --border:#263D55;
+  --text:#E8F0F8; --muted:#7A9BB5;
+  --mallorca:#F7941D; --portugal:#00C65E; --franca:#4C8BEF;
+  --disney:#8B5CF6; --inglaterra:#EF4444; --suica:#D52B1E; --italia:#FF6B35;
+  --barcelona:#004D98; --alert-red:#FF4757; --alert-yellow:#FFA502;
+  --alert-green:#2ED573; --gold:#FFD700;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;}
+.hero{background:linear-gradient(135deg,#0D1B2A 0%,#152D45 50%,#0D1B2A 100%);border-bottom:1px solid var(--border);padding:28px 40px 24px;position:sticky;top:0;z-index:100;}
+.hero-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;}
+.hero-title{display:flex;align-items:center;gap:14px;}
+.hero-title h1{font-size:1.7rem;font-weight:700;letter-spacing:-.5px;}
+.hero-title h1 span{color:var(--gold);}
+.badge{background:var(--card2);border:1px solid var(--border);border-radius:20px;padding:4px 14px;font-size:.75rem;color:var(--muted);}
+.badge.new{background:#004D9822;border-color:#004D9866;color:#60a5fa;}
+.badge.swi{background:#D52B1E22;border-color:#D52B1E66;color:#ff8080;}
+.countdown-box{text-align:right;}
+.countdown-box .days{font-size:2.4rem;font-weight:800;color:var(--gold);line-height:1;}
+.countdown-box .label{font-size:.75rem;color:var(--muted);}
+.hero-stats{display:flex;gap:32px;margin-top:18px;flex-wrap:wrap;}
+.stat{display:flex;flex-direction:column;}
+.stat-val{font-size:1.1rem;font-weight:700;color:var(--text);}
+.stat-lbl{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+.tabs{background:var(--card);border-bottom:1px solid var(--border);padding:0 40px;display:flex;gap:4px;overflow-x:auto;}
+.tab{padding:14px 22px;cursor:pointer;font-size:.85rem;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap;}
+.tab:hover{color:var(--text);}
+.tab.active{color:#fff;border-bottom-color:var(--gold);}
+.content{padding:32px 40px;max-width:1600px;margin:0 auto;}
+.section{display:none;}
+.section.active{display:block;animation:fadeIn .3s ease;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;}
+.card-title{font-size:.8rem;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:12px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;}
+/* Pipeline */
+.pipeline-wrap{overflow-x:auto;padding-bottom:8px;}
+.pipeline{display:flex;gap:4px;min-width:900px;}
+.pipe-day{flex:1;min-width:38px;border-radius:8px;padding:8px 4px;cursor:pointer;transition:all .2s;text-align:center;position:relative;border:2px solid transparent;}
+.pipe-day:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.3);}
+.pipe-day .day-num{font-size:.65rem;font-weight:700;opacity:.8;}
+.pipe-day .day-date{font-size:.55rem;opacity:.6;}
+.pipe-day .day-icon{font-size:.95rem;margin:2px 0;}
+.pipe-day .day-city{font-size:.55rem;font-weight:600;opacity:.9;}
+.pipe-day.mallorca{background:linear-gradient(180deg,#F7941D33,#F7941D22);border-color:#F7941D44;}
+.pipe-day.portugal{background:linear-gradient(180deg,#00C65E33,#00C65E22);border-color:#00C65E44;}
+.pipe-day.franca{background:linear-gradient(180deg,#4C8BEF33,#4C8BEF22);border-color:#4C8BEF44;}
+.pipe-day.disney{background:linear-gradient(180deg,#8B5CF633,#8B5CF622);border-color:#8B5CF644;}
+.pipe-day.inglaterra{background:linear-gradient(180deg,#EF444433,#EF444422);border-color:#EF444444;}
+.pipe-day.suica{background:linear-gradient(180deg,#D52B1E33,#D52B1E22);border-color:#D52B1E44;}
+.pipe-day.italia{background:linear-gradient(180deg,#FF6B3533,#FF6B3522);border-color:#FF6B3544;}
+.pipe-day.barcelona{background:linear-gradient(180deg,#004D9833,#004D9822);border-color:#004D9844;}
+.pipe-day.partida{background:linear-gradient(180deg,#FFD70033,#FFD70022);border-color:#FFD70044;}
+.pipe-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:.75rem;color:var(--muted);}
+.legend-dot{width:10px;height:10px;border-radius:3px;}
+/* Country cards */
+.country-card{border-radius:14px;overflow:hidden;border:1px solid var(--border);}
+.country-header{padding:18px 20px 14px;position:relative;}
+.country-flag{font-size:2rem;}
+.country-name{font-size:1.1rem;font-weight:700;margin-top:4px;}
+.country-dates{font-size:.72rem;opacity:.7;margin-top:2px;}
+.country-body{padding:16px 20px;background:var(--card);}
+.country-body .nights{font-size:1.8rem;font-weight:800;}
+.country-body .nights-lbl{font-size:.7rem;color:var(--muted);}
+.cities-list{margin-top:10px;}
+.city-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:.8rem;}
+.city-item:last-child{border-bottom:none;}
+.highlight-list{margin-top:8px;}
+.highlight{background:var(--card2);border-radius:6px;padding:6px 10px;font-size:.75rem;margin-bottom:4px;display:flex;gap:8px;align-items:flex-start;}
+.country-footer{padding:10px 20px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;}
+.country-budget{font-size:.85rem;font-weight:700;}
+.c-mallorca{background:linear-gradient(135deg,#F7941D22,#F7941D44);}
+.c-mallorca .country-name{color:#F7941D;}
+.c-portugal{background:linear-gradient(135deg,#00C65E22,#00C65E44);}
+.c-portugal .country-name{color:#00C65E;}
+.c-franca{background:linear-gradient(135deg,#4C8BEF22,#4C8BEF44);}
+.c-franca .country-name{color:#4C8BEF;}
+.c-inglaterra{background:linear-gradient(135deg,#EF444422,#EF444444);}
+.c-inglaterra .country-name{color:#EF4444;}
+.c-suica{background:linear-gradient(135deg,#D52B1E22,#D52B1E44);}
+.c-suica .country-name{color:#ff8080;}
+.c-italia{background:linear-gradient(135deg,#FF6B3522,#FF6B3544);}
+.c-italia .country-name{color:#FF6B35;}
+.c-barcelona{background:linear-gradient(135deg,#004D9822,#004D9844);}
+.c-barcelona .country-name{color:#60a5fa;}
+/* Budget */
+.budget-bar-wrap{margin-bottom:16px;}
+.budget-bar-label{display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:5px;}
+.budget-bar-track{height:10px;background:var(--card2);border-radius:5px;overflow:hidden;}
+.budget-bar-fill{height:100%;border-radius:5px;transition:width 1s ease;}
+/* Alerts */
+.alert-card{border-radius:10px;padding:14px 16px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start;border-left:4px solid;}
+.alert-card.red{background:#FF475715;border-color:var(--alert-red);}
+.alert-card.yellow{background:#FFA50215;border-color:var(--alert-yellow);}
+.alert-card.green{background:#2ED57315;border-color:var(--alert-green);}
+.alert-icon{font-size:1.2rem;flex-shrink:0;}
+.alert-title{font-size:.85rem;font-weight:700;margin-bottom:2px;}
+.alert-text{font-size:.75rem;color:var(--muted);}
+.alert-tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.65rem;font-weight:700;margin-top:4px;}
+.tag-urgente{background:#FF475730;color:var(--alert-red);}
+.tag-em-breve{background:#FFA50230;color:var(--alert-yellow);}
+.tag-planejado{background:#2ED57330;color:var(--alert-green);}
+/* Bookings */
+.booking-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+.booking-item:last-child{border-bottom:none;}
+.check{width:22px;height:22px;border:2px solid var(--border);border-radius:6px;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.check.done{background:var(--alert-green);border-color:var(--alert-green);}
+.booking-info{flex:1;}
+.booking-title{font-size:.85rem;font-weight:600;}
+.booking-sub{font-size:.72rem;color:var(--muted);margin-top:1px;}
+.booking-price{font-size:.82rem;font-weight:700;}
+.booking-priority{font-size:.65rem;padding:2px 8px;border-radius:10px;}
+.p-alta{background:#FF475730;color:var(--alert-red);}
+.p-media{background:#FFA50230;color:var(--alert-yellow);}
+/* Specials */
+.special-card{border-radius:14px;overflow:hidden;position:relative;padding:24px;border:1px solid var(--border);}
+.special-card.disney{background:linear-gradient(135deg,#1E0A3C,#2D1B69);border-color:#8B5CF6;}
+.special-card.football-ucl{background:linear-gradient(135deg,#0A1F0A,#0D3B0D);border-color:#00C65E;}
+.special-card.football-laliga{background:linear-gradient(135deg,#0A0A20,#0D1A3B);border-color:#004D98;}
+.special-card.bernina{background:linear-gradient(135deg,#1A0505,#3B0D0D);border-color:#D52B1E;}
+.special-big-icon{font-size:3rem;margin-bottom:10px;}
+.special-title{font-size:1.2rem;font-weight:800;margin-bottom:6px;}
+.special-date{display:inline-block;background:rgba(255,255,255,.15);border-radius:8px;padding:3px 10px;font-size:.75rem;margin-bottom:10px;}
+.special-desc{font-size:.82rem;color:rgba(255,255,255,.75);line-height:1.5;}
+.special-list{margin-top:12px;}
+.special-list li{font-size:.78rem;color:rgba(255,255,255,.7);margin-bottom:4px;list-style:none;padding-left:16px;position:relative;}
+.special-list li::before{content:"→";position:absolute;left:0;color:rgba(255,255,255,.4);}
+.cost-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border-radius:8px;padding:6px 12px;font-size:.8rem;font-weight:700;margin-top:12px;}
+/* Table */
+.transport-table{width:100%;border-collapse:collapse;}
+.transport-table th{font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);}
+.transport-table td{padding:11px 12px;font-size:.82rem;border-bottom:1px solid #263D5533;vertical-align:middle;}
+.transport-table tr:hover td{background:var(--card2);}
+.status-badge{display:inline-block;padding:3px 10px;border-radius:10px;font-size:.65rem;font-weight:700;}
+.s-pending{background:#FFA50225;color:var(--alert-yellow);border:1px solid #FFA50244;}
+.s-confirmed{background:#2ED57325;color:var(--alert-green);border:1px solid #2ED57344;}
+/* Calendar */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+.cal-header{font-size:.62rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);text-align:center;padding:4px;}
+.cal-day{border-radius:7px;padding:7px 4px;text-align:center;border:1px solid transparent;}
+.cal-day .num{font-size:.88rem;font-weight:700;}
+.cal-day .mini-city{font-size:.52rem;margin-top:2px;opacity:.8;}
+.cal-day.empty{opacity:0;pointer-events:none;}
+/* Tooltip */
+.tooltip-wrap{position:relative;}
+.tooltip{display:none;position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#1A3050;border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:.72rem;white-space:nowrap;z-index:200;min-width:160px;text-align:left;}
+.tooltip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#1A3050;}
+.pipe-day:hover .tooltip{display:block;}
+/* Utils */
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+footer{text-align:center;padding:20px;font-size:.72rem;color:var(--muted);border-top:1px solid var(--border);margin-top:40px;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.pulse{animation:pulse 2s infinite;}
+@media(max-width:900px){.hero{padding:20px;}.content{padding:20px;}.tabs{padding:0 20px;}.grid-2,.grid-3{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-top">
+    <div class="hero-title">
+      <div style="font-size:2.5rem">✈️</div>
+      <div>
+        <h1>Roteiro <span>Europa 2026</span></h1>
+        <div style="font-size:.8rem;color:var(--muted);margin-top:2px">São Paulo → Mallorca · Avianca via BOG+MAD · 2 adultos</div>
+      </div>
+      <span class="badge">Rev. 01 · Abr/2026</span>
+      <span class="badge new">Rev. 01 ✦ Barcelona</span>
+      <span class="badge swi">Rev. 02 ✦ Suíça 🏔️</span>
+    </div>
+    <div class="countdown-box">
+      <div class="days" id="countdown">—</div>
+      <div class="label">dias para embarcar</div>
+      <div style="font-size:.7rem;color:var(--muted);margin-top:3px">21 Out 2026 · Chegada PMI 12:45</div>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><span class="stat-val">22</span><span class="stat-lbl">Dias na Europa</span></div>
+    <div class="stat"><span class="stat-val">7</span><span class="stat-lbl">Países</span></div>
+    <div class="stat"><span class="stat-val">10</span><span class="stat-lbl">Cidades</span></div>
+    <div class="stat"><span class="stat-val">€4.5–6.8k</span><span class="stat-lbl">Budget Casal</span></div>
+    <div class="stat"><span class="stat-val">21/Out</span><span class="stat-lbl">Chegada PMI</span></div>
+    <div class="stat"><span class="stat-val">11/Nov</span><span class="stat-lbl">Partida PMI</span></div>
+    <div class="stat"><span class="stat-val" style="color:#8B5CF6">🎃 31/Out</span><span class="stat-lbl">Disney Halloween</span></div>
+    <div class="stat"><span class="stat-val" style="color:#D52B1E">🏔️ 04/Nov</span><span class="stat-lbl">Bernina Express</span></div>
+    <div class="stat"><span class="stat-val" style="color:#004D98">⚽ 07/Nov</span><span class="stat-lbl">La Liga Barcelona</span></div>
+    <div class="stat"><span class="stat-val" style="color:#00C65E">⚽ 03/Nov</span><span class="stat-lbl">UCL Londres</span></div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="showTab('overview')">📊 Visão Geral</div>
+  <div class="tab" onclick="showTab('pipeline')">🗓️ Pipeline 22 dias</div>
+  <div class="tab" onclick="showTab('paises')">🗺️ Países & Cidades</div>
+  <div class="tab" onclick="showTab('orcamento')">💰 Orçamento</div>
+  <div class="tab" onclick="showTab('logistica')">✈️ Logística & Reservas</div>
+  <div class="tab" onclick="showTab('especiais')">⭐ Destaques</div>
+</div>
+
+<div class="content">
+
+<!-- ── TAB OVERVIEW ── -->
+<div class="section active" id="tab-overview">
+
+  <div style="margin-bottom:24px">
+    <div style="font-size:.8rem;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:12px">🚨 Ações Imediatas</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px">
+      <div class="alert-card red"><div class="alert-icon">🔴</div><div><div class="alert-title">ETA Reino Unido</div><div class="alert-text">Obrigatório para brasileiros. £10/pessoa. gov.uk/apply-for-an-eta</div><span class="alert-tag tag-urgente">FAZER AGORA</span></div></div>
+      <div class="alert-card red"><div class="alert-icon">🎃</div><div><div class="alert-title">Disneyland Paris — Halloween 31/Out</div><div class="alert-text">Comprar online 2–3 meses antes. disneylandparis.com</div><span class="alert-tag tag-urgente">PRIORIDADE ALTA</span></div></div>
+      <div class="alert-card red"><div class="alert-icon">🚆</div><div><div class="alert-title">Eurostar Paris → Londres</div><div class="alert-text">01/Nov ~16:30. Reservar com 3–4 meses de antecedência. eurostar.com</div><span class="alert-tag tag-urgente">PRIORIDADE ALTA</span></div></div>
+      <div class="alert-card red"><div class="alert-icon">🏔️</div><div><div class="alert-title">Bernina Express — 04/Nov (Qua)</div><div class="alert-text">Assento panorâmico obrigatório. Chur→Tirano. Reservar em rhb.ch com antecedência.</div><span class="alert-tag tag-urgente">RESERVAR AGORA</span></div></div>
+      <div class="alert-card yellow"><div class="alert-icon">⚽</div><div><div class="alert-title">La Liga — Camp Nou 07/Nov (Sáb)</div><div class="alert-text">Verificar calendário La Liga em agosto/2026. fcbarcelona.com</div><span class="alert-tag tag-em-breve">AGOSTO 2026</span></div></div>
+      <div class="alert-card yellow"><div class="alert-icon">⚽</div><div><div class="alert-title">UCL Londres — 03/Nov (Ter)</div><div class="alert-text">Arsenal / Chelsea / Tottenham. Verificar calendário UCL agosto/2026.</div><span class="alert-tag tag-em-breve">AGOSTO 2026</span></div></div>
+      <div class="alert-card yellow"><div class="alert-icon">🏛️</div><div><div class="alert-title">Coliseu Roma</div><div class="alert-text">Reservar 1–2 meses antes. Esgota rapidamente. coopculture.it</div><span class="alert-tag tag-em-breve">SET/OUT 2026</span></div></div>
+      <div class="alert-card yellow"><div class="alert-icon">✈️</div><div><div class="alert-title">8 Voos Internos na Europa</div><div class="alert-text">Ryanair, Vueling, EasyJet + LHR→ZRH (Suíça). Reservar com 4–6 meses de antecedência.</div><span class="alert-tag tag-em-breve">ABR–JUN 2026</span></div></div>
+      <div class="alert-card yellow"><div class="alert-icon">🌙</div><div><div class="alert-title">Conexão Madrid no Retorno</div><div class="alert-text">PMI→MAD 22:00 · chega 23:25 · próximo voo 06:35. Avaliar hotel no aeroporto Barajas.</div><span class="alert-tag tag-em-breve">RESERVAR</span></div></div>
+    </div>
+  </div>
+
+  <!-- Mini pipeline -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-title">📍 Pipeline — 22 dias</div>
+    <div class="pipeline-wrap"><div class="pipeline" id="mini-pipeline"></div></div>
+    <div class="pipe-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#F7941D"></div>Mallorca</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#00C65E"></div>Portugal</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#4C8BEF"></div>Paris</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#8B5CF6"></div>Disney 🎃</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#EF4444"></div>Londres</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#D52B1E"></div>Suíça 🏔️</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#FF6B35"></div>Roma</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#004D98"></div>Barcelona ⚽</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#FFD700"></div>Partida</div>
+    </div>
+  </div>
+
+  <!-- Stats por país -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;margin-bottom:22px">
+    <div class="card" style="text-align:center"><div style="font-size:1.8rem">🇪🇸</div><div style="font-size:1.3rem;font-weight:800;color:#F7941D">5</div><div style="font-size:.68rem;color:var(--muted)">dias · Mallorca</div></div>
+    <div class="card" style="text-align:center"><div style="font-size:1.8rem">🇵🇹</div><div style="font-size:1.3rem;font-weight:800;color:#00C65E">6</div><div style="font-size:.68rem;color:var(--muted)">dias · Lisboa+Porto</div></div>
+    <div class="card" style="text-align:center"><div style="font-size:1.8rem">🇫🇷</div><div style="font-size:1.3rem;font-weight:800;color:#4C8BEF">3</div><div style="font-size:.68rem;color:var(--muted)">dias · Paris</div></div>
+    <div class="card" style="text-align:center"><div style="font-size:1.8rem">🏰</div><div style="font-size:1.3rem;font-weight:800;color:#8B5CF6">1</div><div style="font-size:.68rem;color:var(--muted)">dia · Disney🎃</div></div>
+    <div class="card" style="text-align:center"><div style="font-size:1.8rem">🇬🇧</div><div style="font-size:1.3rem;font-weight:800;color:#EF4444">3</div><div style="font-size:.68rem;color:var(--muted)">dias · Londres</div></div>
+    <div class="card" style="text-align:center;border-color:#D52B1E55"><div style="font-size:1.8rem">🇨🇭</div><div style="font-size:1.3rem;font-weight:800;color:#ff8080">1</div><div style="font-size:.68rem;color:var(--muted)">dia · Bernina 🏔️</div></div>
+    <div class="card" style="text-align:center"><div style="font-size:1.8rem">🇮🇹</div><div style="font-size:1.3rem;font-weight:800;color:#FF6B35">3</div><div style="font-size:.68rem;color:var(--muted)">dias · Roma</div></div>
+    <div class="card" style="text-align:center;border-color:#004D9855"><div style="font-size:1.8rem">🏟️</div><div style="font-size:1.3rem;font-weight:800;color:#60a5fa">2</div><div style="font-size:.68rem;color:var(--muted)">dias · Barcelona</div></div>
+  </div>
+
+  <!-- Voos confirmados -->
+  <div class="grid-2" style="gap:14px">
+    <div class="card" style="border-color:#F7941D44">
+      <div class="card-title">✈️ VOO DE IDA — Avianca (Confirmado)</div>
+      <div style="font-size:.78rem;color:var(--muted);margin-bottom:12px">GRU → BOG → MAD → PMI</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;background:var(--card2);padding:8px 12px;border-radius:8px;font-size:.78rem">
+          <span>🛫 GRU · <b>01:20</b></span><span style="color:var(--muted)">→</span><span>BOG · <b>05:25</b> <span style="color:var(--muted)">Ter 20/Out</span></span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;background:var(--card2);padding:8px 12px;border-radius:8px;font-size:.78rem">
+          <span>🛫 BOG · <b>13:35</b></span><span style="color:var(--muted)">→</span><span>MAD · <b>06:10</b> <span style="color:var(--muted)">Qua 21/Out</span></span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;background:#F7941D15;border:1px solid #F7941D44;padding:8px 12px;border-radius:8px;font-size:.78rem">
+          <span>🛫 MAD · <b>11:20</b></span><span style="color:#F7941D">→</span><span style="color:#F7941D;font-weight:700">PMI · <b>12:45</b> Qua 21/Out</span>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="border-color:#60a5fa44">
+      <div class="card-title">✈️ VOO DE VOLTA — Avianca (Confirmado)</div>
+      <div style="font-size:.78rem;color:var(--muted);margin-bottom:12px">PMI → MAD → BOG → GRU</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;background:#60a5fa15;border:1px solid #60a5fa44;padding:8px 12px;border-radius:8px;font-size:.78rem">
+          <span style="color:#60a5fa;font-weight:700">🛫 PMI · <b>22:00</b></span><span style="color:#60a5fa">→</span><span>MAD · <b>23:25</b> <span style="color:var(--muted)">Qua 11/Nov</span></span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;background:var(--card2);padding:8px 12px;border-radius:8px;font-size:.78rem">
+          <span>🛫 MAD · <b>06:35</b></span><span style="color:var(--muted)">→</span><span>BOG · <b>10:55</b> <span style="color:var(--muted)">Qui 12/Nov</span></span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;background:var(--card2);padding:8px 12px;border-radius:8px;font-size:.78rem">
+          <span>🛫 BOG · <b>14:25</b></span><span style="color:var(--muted)">→</span><span>GRU · <b>22:40</b> <span style="color:var(--muted)">Qui 12/Nov</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── TAB PIPELINE ── -->
+<div class="section" id="tab-pipeline">
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-title" style="font-size:.9rem;margin-bottom:16px">🗓️ Calendário — Outubro / Novembro 2026</div>
+
+    <!-- OUTUBRO -->
+    <div style="margin-bottom:24px">
+      <div style="font-size:.82rem;font-weight:700;color:var(--muted);margin-bottom:10px;border-bottom:1px solid var(--border);padding-bottom:6px">OUTUBRO 2026</div>
+      <div class="cal-grid">
+        <div class="cal-header">Seg</div><div class="cal-header">Ter</div><div class="cal-header">Qua</div><div class="cal-header">Qui</div><div class="cal-header">Sex</div><div class="cal-header">Sáb</div><div class="cal-header">Dom</div>
+        <div class="cal-day empty"></div><div class="cal-day empty"></div><div class="cal-day empty"></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">1</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">2</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">3</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">4</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">5</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">6</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">7</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">8</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">9</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">10</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">11</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">12</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">13</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">14</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">15</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">16</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">17</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">18</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">19</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">20</div><div class="mini-city">GRU 01:20</div></div>
+        <div class="cal-day" style="background:#F7941D22;border:2px solid #F7941D66"><div class="num" style="color:#F7941D">21</div><div class="mini-city">✈️Chegada</div><div class="mini-city" style="color:#F7941D">Mallorca</div></div>
+        <div class="cal-day" style="background:#F7941D18;border:1px solid #F7941D44"><div class="num" style="color:#F7941D">22</div><div class="mini-city">🏙️ Palma</div></div>
+        <div class="cal-day" style="background:#F7941D18;border:1px solid #F7941D44"><div class="num" style="color:#F7941D">23</div><div class="mini-city">🚂Sóller</div><div class="mini-city">→Lisboa</div></div>
+        <div class="cal-day" style="background:#00C65E18;border:1px solid #00C65E44"><div class="num" style="color:#00C65E">24</div><div class="mini-city">⛵ Belém</div></div>
+        <div class="cal-day" style="background:#00C65E18;border:1px solid #00C65E44"><div class="num" style="color:#00C65E">25</div><div class="mini-city">🏰 Alfama</div></div>
+        <div class="cal-day" style="background:#00C65E18;border:1px solid #00C65E44"><div class="num" style="color:#00C65E">26</div><div class="mini-city">🏯 Sintra</div></div>
+        <div class="cal-day" style="background:#00C65E18;border:1px solid #00C65E44"><div class="num" style="color:#00C65E">27</div><div class="mini-city">🚆→Porto</div></div>
+        <div class="cal-day" style="background:#00C65E18;border:1px solid #00C65E44"><div class="num" style="color:#00C65E">28</div><div class="mini-city">🍷 Caves</div></div>
+        <div class="cal-day" style="background:#00C65E18;border:1px solid #00C65E44"><div class="num" style="color:#00C65E">29</div><div class="mini-city">✈️→Paris</div></div>
+        <div class="cal-day" style="background:#4C8BEF18;border:1px solid #4C8BEF44"><div class="num" style="color:#4C8BEF">30</div><div class="mini-city">🗼 Paris</div></div>
+        <div class="cal-day" style="background:#8B5CF622;border:2px solid #8B5CF6"><div class="num" style="color:#8B5CF6">31</div><div class="mini-city">🎃🏰</div><div class="mini-city" style="color:#8B5CF6">DISNEY!</div></div>
+      </div>
+    </div>
+
+    <!-- NOVEMBRO -->
+    <div>
+      <div style="font-size:.82rem;font-weight:700;color:var(--muted);margin-bottom:10px;border-bottom:1px solid var(--border);padding-bottom:6px">NOVEMBRO 2026</div>
+      <div class="cal-grid">
+        <div class="cal-header">Seg</div><div class="cal-header">Ter</div><div class="cal-header">Qua</div><div class="cal-header">Qui</div><div class="cal-header">Sex</div><div class="cal-header">Sáb</div><div class="cal-header">Dom</div>
+        <div class="cal-day empty"></div><div class="cal-day empty"></div><div class="cal-day empty"></div><div class="cal-day empty"></div><div class="cal-day empty"></div><div class="cal-day empty"></div>
+        <div class="cal-day" style="background:#4C8BEF18;border:1px solid #4C8BEF44"><div class="num" style="color:#4C8BEF">1</div><div class="mini-city">🗼→Eurostar</div></div>
+        <div class="cal-day" style="background:#EF444418;border:1px solid #EF444444"><div class="num" style="color:#EF4444">2</div><div class="mini-city">🇬🇧 Westminster</div></div>
+        <div class="cal-day" style="background:#EF444418;border:2px solid #EF4444"><div class="num" style="color:#EF4444">3</div><div class="mini-city">🏰 Tower</div><div class="mini-city" style="color:#00C65E">⚽UCL?</div></div>
+        <div class="cal-day" style="background:#D52B1E22;border:2px solid #D52B1E"><div class="num" style="color:#ff8080">4</div><div class="mini-city">🏔️ Bernina</div><div class="mini-city" style="color:#ff8080">Suíça!</div></div>
+        <div class="cal-day" style="background:#D52B1E18;border:1px solid #D52B1E44"><div class="num" style="color:#ff8080">5</div><div class="mini-city">🚆→Roma</div><div class="mini-city">Tirano→MI</div></div>
+        <div class="cal-day" style="background:#FF6B3518;border:1px solid #FF6B3544"><div class="num" style="color:#FF6B35">6</div><div class="mini-city">🏟️ Coliseu</div><div class="mini-city">+Pantheon</div></div>
+        <div class="cal-day" style="background:#004D9822;border:2px solid #004D98"><div class="num" style="color:#60a5fa">7</div><div class="mini-city">→BCN</div><div class="mini-city" style="color:#60a5fa">⚽LaLiga!</div></div>
+        <div class="cal-day" style="background:#004D9818;border:1px solid #004D9844"><div class="num" style="color:#60a5fa">8</div><div class="mini-city">🏗️ Gaudí</div></div>
+        <div class="cal-day" style="background:#004D9818;border:1px solid #004D9844"><div class="num" style="color:#60a5fa">9</div><div class="mini-city">✈️→PMI</div></div>
+        <div class="cal-day" style="background:#F7941D18;border:1px solid #F7941D44"><div class="num" style="color:#F7941D">10</div><div class="mini-city">🌊 LIVRE</div><div class="mini-city" style="color:#F7941D">Mallorca</div></div>
+        <div class="cal-day" style="background:#FFD70022;border:2px solid #FFD700"><div class="num" style="color:#FFD700">11</div><div class="mini-city" style="color:#FFD700">✈️PMI→MAD</div><div class="mini-city" style="color:#FFD700">22:00</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.4"><div class="num">12</div><div class="mini-city">Chega GRU</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">13</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">14</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">15</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">16</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">17</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">18</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">19</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">20</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">21</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">22</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">23</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">24</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">25</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">26</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">27</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">28</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">29</div></div>
+        <div class="cal-day" style="background:#1a1a1a;opacity:.3"><div class="num">30</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabela dia a dia -->
+  <div class="card">
+    <div class="card-title">📋 Roteiro Dia a Dia — Resumo Executivo</div>
+    <div style="overflow-x:auto">
+      <table class="transport-table">
+        <tr><th>Dia</th><th>Data</th><th>País</th><th>Cidade</th><th>Programação Principal</th><th>Pernoite</th></tr>
+        <tr><td><b>01</b></td><td>21/Out Qua</td><td>🇪🇸</td><td style="color:#F7941D">Mallorca</td><td>✈️ Chegada MAD→PMI 12:45 · Passeig Maritim · Santa Catalina noite</td><td>Palma</td></tr>
+        <tr><td><b>02</b></td><td>22/Out Qui</td><td>🇪🇸</td><td style="color:#F7941D">Mallorca</td><td>🏙️ Catedral La Seu · Almudaina · Mercado l'Olivar · Santa Catalina</td><td>Palma</td></tr>
+        <tr><td><b>03</b></td><td>23/Out Sex</td><td>🇪🇸→🇵🇹</td><td style="color:#F7941D">Mallorca→Lisboa</td><td>🚂 Trem Sóller manhã · ✈️ PMI→LIS tarde · Baixa/Chiado noite</td><td>Lisboa</td></tr>
+        <tr><td><b>04</b></td><td>24/Out Sáb</td><td>🇵🇹</td><td style="color:#00C65E">Lisboa</td><td>⛵ Belém: Jerónimos · Torre · Padrão · Pastéis de Belém</td><td>Lisboa</td></tr>
+        <tr><td><b>05</b></td><td>25/Out Dom</td><td>🇵🇹</td><td style="color:#00C65E">Lisboa</td><td>🏰 Alfama · Castelo S. Jorge · Elétrico 28 · Miradouros · Fado</td><td>Lisboa</td></tr>
+        <tr><td><b>06</b></td><td>26/Out Seg</td><td>🇵🇹</td><td style="color:#00C65E">Sintra</td><td>🏯 Palácio da Pena · Quinta da Regaleira · Cabo da Roca (opcional)</td><td>Lisboa</td></tr>
+        <tr><td><b>07</b></td><td>27/Out Ter</td><td>🇵🇹</td><td style="color:#00C65E">Porto</td><td>🚆 Alfa Pendular LIS→Porto · Livraria Lello · Ribeira · Ponte Dom Luís · Francesinha</td><td>Porto</td></tr>
+        <tr><td><b>08</b></td><td>28/Out Qua</td><td>🇵🇹</td><td style="color:#00C65E">Porto</td><td>🍷 Caves do Vinho · Vila Nova de Gaia · Mercado Bolhão · Foz do Douro</td><td>Porto</td></tr>
+        <tr><td><b>09</b></td><td>29/Out Qui</td><td>🇵🇹→🇫🇷</td><td style="color:#00C65E">Porto→Paris</td><td>Manhã livre Porto · ✈️ OPO→CDG · Île de la Cité · Seine · Quartier Latin</td><td>Paris</td></tr>
+        <tr><td><b>10</b></td><td>30/Out Sex</td><td>🇫🇷</td><td style="color:#4C8BEF">Paris</td><td>🗼 Torre Eiffel iluminada · Notre-Dame · Sainte-Chapelle · Sena</td><td>Paris</td></tr>
+        <tr style="background:#8B5CF611"><td><b>11</b></td><td>31/Out Sáb</td><td>🎃</td><td style="color:#8B5CF6"><b>DISNEYLAND</b></td><td>🎃🏰 Halloween Special · Phantom Manor · Space Mountain · Pirates · Parade · Show Noturno</td><td>Paris</td></tr>
+        <tr><td><b>12</b></td><td>01/Nov Dom</td><td>🇫🇷→🇬🇧</td><td style="color:#4C8BEF">Paris→Londres</td><td>🗼 Torre Eiffel 2° andar · Champs-Élysées · Arc de Triomphe · 🚆 Eurostar 16:30</td><td>Londres</td></tr>
+        <tr><td><b>13</b></td><td>02/Nov Seg</td><td>🇬🇧</td><td style="color:#EF4444">Londres</td><td>👑 Westminster · Big Ben · Westminster Abbey · Pub britânico</td><td>Londres</td></tr>
+        <tr style="background:#00C65E08"><td><b>14</b></td><td>03/Nov Ter</td><td>🇬🇧</td><td style="color:#EF4444">Londres</td><td>🏰 Tower of London · Borough Market · ⚽ UCL noite?</td><td>Londres</td></tr>
+        <tr style="background:#D52B1E08"><td><b>15</b></td><td>04/Nov Qua</td><td>🇬🇧→🇨🇭</td><td style="color:#ff8080">Londres→Suíça</td><td>✈️ LHR→ZRH manhã · 🚆 Bernina Express Chur→Tirano (4h Alpes) · Pernoite Tirano</td><td>Tirano/IT</td></tr>
+        <tr style="background:#D52B1E05"><td><b>16</b></td><td>05/Nov Qui</td><td>🇨🇭→🇮🇹</td><td style="color:#ff8080">Tirano→Roma</td><td>🚆 Tirano→Milão (trem, 3h) · Frecciarossa MI→Roma · Fontana di Trevi noite</td><td>Roma</td></tr>
+        <tr><td><b>17</b></td><td>06/Nov Sex</td><td>🇮🇹</td><td style="color:#FF6B35">Roma</td><td>🏟️ Coliseu · Fórum Romano · Pantheon · Piazza Navona · Campo de' Fiori · Trastevere</td><td>Roma</td></tr>
+        <tr style="background:#004D9808"><td><b>18</b></td><td>07/Nov Sáb</td><td>🇮🇹→🇪🇸</td><td style="color:#60a5fa">Roma→Barcelona</td><td>✈️ FCO→BCN manhã · Passeig de Gràcia · ⚽ La Liga Camp Nou noite!</td><td>Barcelona</td></tr>
+        <tr><td><b>19</b></td><td>08/Nov Dom</td><td>🇪🇸</td><td style="color:#60a5fa">Barcelona</td><td>⛪ Sagrada Família · El Born · Barri Gòtic · La Barceloneta · Bunkers del Carmel</td><td>Barcelona</td></tr>
+        <tr><td><b>20</b></td><td>09/Nov Seg</td><td>🇪🇸</td><td style="color:#F7941D">BCN→Mallorca</td><td>✈️ BCN→PMI manhã (~1h) · Chegada Palma · Almoço beira-mar · Descanso</td><td>Palma</td></tr>
+        <tr style="background:#F7941D08"><td><b>21</b></td><td>10/Nov Ter</td><td>🇪🇸</td><td style="color:#F7941D">Mallorca</td><td>🌊 DIA LIVRE · Praia · Palma sem agenda · Jantar de despedida europeu</td><td>Palma</td></tr>
+        <tr style="background:#FFD70011"><td><b>22</b></td><td>11/Nov Qua</td><td>✈️</td><td style="color:#FFD700">Partida</td><td>Manhã livre Palma · ✈️ PMI→MAD 22:00 · Conexão Madrid overnight → GRU 12/Nov</td><td>Avião</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ── TAB PAÍSES ── -->
+<div class="section" id="tab-paises">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px">
+
+    <div class="country-card">
+      <div class="country-header c-mallorca">
+        <div class="country-flag">🇪🇸</div>
+        <div class="country-name">Mallorca — Espanha</div>
+        <div class="country-dates">Dias 1–3 (ida) + 20–22 (retorno) · 21–23 Out + 09–11 Nov 2026</div>
+      </div>
+      <div class="country-body">
+        <div><span class="nights">5</span> <span class="nights-lbl">dias · 4 noites total</span></div>
+        <div class="cities-list">
+          <div class="city-item">🏙️ <b>Palma de Mallorca</b> — centro histórico, catedral, mercado</div>
+          <div class="city-item">🚂 <b>Sóller + Tramuntana</b> — trem histórico 1912</div>
+          <div class="city-item">🌊 <b>Dia Livre (10/Nov)</b> — praia, compras, sem agenda</div>
+        </div>
+        <div class="highlight-list">
+          <div class="highlight">⭐ Catedral La Seu · Palácio Almudaina</div>
+          <div class="highlight">🍊 Ensaimada · Sobrasada · Pa amb oli · Vinho Binissalem</div>
+          <div class="highlight">🌿 Serra de Tramuntana (UNESCO)</div>
+        </div>
+      </div>
+      <div class="country-footer"><span style="font-size:.72rem;color:var(--muted)">€22 trem · €9 catedral</span><span class="country-budget" style="color:#F7941D">~€700–1.160</span></div>
+    </div>
+
+    <div class="country-card">
+      <div class="country-header c-portugal">
+        <div class="country-flag">🇵🇹</div>
+        <div class="country-name">Portugal</div>
+        <div class="country-dates">Dias 3–9 · 23 Out – 29 Out 2026</div>
+      </div>
+      <div class="country-body">
+        <div><span class="nights">6</span> <span class="nights-lbl">dias · 5 noites</span></div>
+        <div class="cities-list">
+          <div class="city-item">🏙️ <b>Lisboa</b> — Belém + Alfama + Sintra (3 dias)</div>
+          <div class="city-item">🍷 <b>Porto</b> — Caves + Foz + Bolhão (2 dias)</div>
+        </div>
+        <div class="highlight-list">
+          <div class="highlight">⭐ Mosteiro Jerónimos · Livraria Lello · Castelo S. Jorge</div>
+          <div class="highlight">🏯 Sintra UNESCO · Palácio da Pena · Quinta Regaleira</div>
+          <div class="highlight">🍷 Degustação vinho do Porto em cave histórica</div>
+          <div class="highlight">🎵 Fado ao vivo em Lisboa</div>
+        </div>
+      </div>
+      <div class="country-footer"><span style="font-size:.72rem;color:var(--muted)">€15 Jerónimos · €10 Pena+Regal.</span><span class="country-budget" style="color:#00C65E">~€1.012–1.577</span></div>
+    </div>
+
+    <div class="country-card">
+      <div class="country-header c-franca">
+        <div class="country-flag">🇫🇷</div>
+        <div class="country-name">França</div>
+        <div class="country-dates">Dias 9–12 · 29 Out – 01 Nov 2026</div>
+      </div>
+      <div class="country-body">
+        <div><span class="nights">3</span> <span class="nights-lbl">dias · 3 noites · Disney 31/Out!</span></div>
+        <div class="cities-list">
+          <div class="city-item">🗼 <b>Paris</b> — Île de la Cité, Eiffel, Champs</div>
+          <div class="city-item">🎃 <b>Disneyland Paris</b> — Halloween Special 31/Out</div>
+        </div>
+        <div class="highlight-list">
+          <div class="highlight">⭐ Torre Eiffel 2° andar · Arc de Triomphe</div>
+          <div class="highlight">🎃 Phantom Manor · Space Mountain · Parade Halloween</div>
+          <div class="highlight">🚆 Eurostar → Londres (01/Nov 16:30)</div>
+        </div>
+      </div>
+      <div class="country-footer"><span style="font-size:.72rem;color:var(--muted)">€85-105 Disney/pessoa</span><span class="country-budget" style="color:#4C8BEF">~€904–1.290</span></div>
+    </div>
+
+    <div class="country-card">
+      <div class="country-header c-inglaterra">
+        <div class="country-flag">🇬🇧</div>
+        <div class="country-name">Inglaterra</div>
+        <div class="country-dates">Dias 12–15 · 01–04 Nov 2026 · ⚠️ Libra Esterlina £</div>
+      </div>
+      <div class="country-body">
+        <div><span class="nights">3</span> <span class="nights-lbl">dias · 2 noites + manhã partida</span></div>
+        <div class="cities-list">
+          <div class="city-item">👑 <b>Londres</b> — Westminster, Tower, Borough Market</div>
+          <div class="city-item">⚽ <b>UCL 03/Nov (Ter)</b> — Arsenal / Chelsea / Spurs</div>
+        </div>
+        <div class="highlight-list">
+          <div class="highlight">⭐ Tower of London £33 · Westminster Abbey £27</div>
+          <div class="highlight">🏛️ British Museum · Tate Modern · National Gallery — Gratuitos!</div>
+          <div class="highlight">⚠️ ETA obrigatório — gov.uk/apply-for-an-eta</div>
+        </div>
+      </div>
+      <div class="country-footer"><span style="font-size:.72rem;color:var(--muted)">£33 Tower · £27 Abbey</span><span class="country-budget" style="color:#EF4444">~€565–1.071</span></div>
+    </div>
+
+    <div class="country-card" style="border-color:#D52B1E44">
+      <div class="country-header c-suica">
+        <div class="country-flag">🇨🇭</div>
+        <div class="country-name">Suíça — Bernina Express</div>
+        <div class="country-dates">Dia 15 · 04 Nov 2026 (Qua) · Passagem panorâmica pelos Alpes</div>
+      </div>
+      <div class="country-body">
+        <div><span class="nights" style="color:#ff8080">1</span> <span class="nights-lbl">dia · pernoite em Tirano (Itália)</span></div>
+        <div class="cities-list">
+          <div class="city-item">🚆 <b>Chur → St. Moritz → Tirano</b> — Bernina Express (4h)</div>
+          <div class="city-item">🏔️ <b>Passo Bernina</b> — 2.253m de altitude</div>
+          <div class="city-item">🌁 <b>Viaduto Brusio</b> — a curva espiral mais famosa da Europa</div>
+        </div>
+        <div class="highlight-list">
+          <div class="highlight">⭐ UNESCO World Heritage — linha ferroviária mais alta dos Alpes</div>
+          <div class="highlight">❄️ Neve em novembro · paisagem alpina deslumbrante</div>
+          <div class="highlight">🏔️ 55 pontes · 196 pontos de interesse ao longo do percurso</div>
+          <div class="highlight">🚆 Reservar assento panorâmico em rhb.ch com antecedência</div>
+        </div>
+      </div>
+      <div class="country-footer"><span style="font-size:.72rem;color:var(--muted)">CHF 60/pessoa · rhb.ch</span><span class="country-budget" style="color:#ff8080">~€200–350 (casal)</span></div>
+    </div>
+
+    <div class="country-card">
+      <div class="country-header c-italia">
+        <div class="country-flag">🇮🇹</div>
+        <div class="country-name">Itália — Roma</div>
+        <div class="country-dates">Dias 16–18 · 05–07 Nov 2026 (chegada tarde 05/Nov + 1 dia pleno)</div>
+      </div>
+      <div class="country-body">
+        <div><span class="nights">3</span> <span class="nights-lbl">dias · 2 noites + partida manhã</span></div>
+        <div class="cities-list">
+          <div class="city-item">🏟️ <b>Roma</b> — Coliseu, Pantheon, Navona, Trastevere</div>
+        </div>
+        <div class="highlight-list">
+          <div class="highlight">⭐ Coliseu + Fórum Romano €18 (reservar online!)</div>
+          <div class="highlight">🏛️ Pantheon €5 · Piazza Navona · Fontana di Trevi</div>
+          <div class="highlight">🍝 Cacio e Pepe + Carbonara em Trastevere</div>
+          <div class="highlight" style="color:var(--muted)">* Coliseu + Pantheon no mesmo Dia 17 (denso mas viável)</div>
+        </div>
+      </div>
+      <div class="country-footer"><span style="font-size:.72rem;color:var(--muted)">€18 Coliseu · €5 Pantheon</span><span class="country-budget" style="color:#FF6B35">~€500–780</span></div>
+    </div>
+
+    <div class="country-card" style="border-color:#004D9844">
+      <div class="country-header c-barcelona">
+        <div class="country-flag">🏟️</div>
+        <div class="country-name">Barcelona — Espanha</div>
+        <div class="country-dates">Dias 18–20 · 07–09 Nov 2026 · ⚽ La Liga Sábado!</div>
+      </div>
+      <div class="country-body">
+        <div><span class="nights" style="color:#60a5fa">2</span> <span class="nights-lbl">dias plenos + chegada tarde</span></div>
+        <div class="cities-list">
+          <div class="city-item">🏗️ <b>Barcelona</b> — Gaudí, Gothic Quarter, Barceloneta</div>
+          <div class="city-item">⚽ <b>Camp Nou 07/Nov (Sáb)</b> — La Liga FC Barcelona</div>
+        </div>
+        <div class="highlight-list">
+          <div class="highlight">⭐ Sagrada Família €26–36 · Camp Nou 99.354 lugares!</div>
+          <div class="highlight">🏗️ Casa Batlló · La Pedrera · Passeig de Gràcia</div>
+          <div class="highlight">🌅 Bunkers del Carmel — melhor pôr do sol de BCN</div>
+          <div class="highlight">🥘 Pan con tomate · Fideuà · Patatas bravas · Cava</div>
+        </div>
+      </div>
+      <div class="country-footer"><span style="font-size:.72rem;color:var(--muted)">€26 Sagrada · €60+ Camp Nou</span><span class="country-budget" style="color:#60a5fa">~€548–1.062</span></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── TAB ORÇAMENTO ── -->
+<div class="section" id="tab-orcamento">
+  <div style="text-align:center;margin-bottom:28px">
+    <div style="font-size:3rem;font-weight:800;color:var(--gold)" id="totalBudget">€4.500–6.800</div>
+    <div style="font-size:.9rem;color:var(--muted);margin-top:4px">Estimativa total para o casal · 22 dias · Rev.02 (inclui Suíça)</div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-title">💰 Orçamento por Destino</div>
+    <div id="budget-bars-dest"></div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-title">📊 Orçamento por Categoria</div>
+    <div id="budget-bars-cat"></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
+    <div class="card" style="text-align:center"><div style="font-size:1.5rem">🏨</div><div style="font-size:1.2rem;font-weight:800;color:#60a5fa">€1.200–1.900</div><div style="font-size:.72rem;color:var(--muted)">Hospedagem · 21 noites</div></div>
+    <div class="card" style="text-align:center"><div style="font-size:1.5rem">🍽️</div><div style="font-size:1.2rem;font-weight:800;color:#00C65E">€900–1.300</div><div style="font-size:.72rem;color:var(--muted)">Alimentação · 22 dias</div></div>
+    <div class="card" style="text-align:center"><div style="font-size:1.5rem">✈️</div><div style="font-size:1.2rem;font-weight:800;color:#4C8BEF">€650–950</div><div style="font-size:.72rem;color:var(--muted)">8 voos internos</div></div>
+    <div class="card" style="text-align:center"><div style="font-size:1.5rem">🎟️</div><div style="font-size:1.2rem;font-weight:800;color:#F7941D">€400–700</div><div style="font-size:.72rem;color:var(--muted)">Ingressos · atrações</div></div>
+    <div class="card" style="text-align:center"><div style="font-size:1.5rem">🚇</div><div style="font-size:1.2rem;font-weight:800;color:#FF6B35">€350–550</div><div style="font-size:.72rem;color:var(--muted)">Transportes locais</div></div>
+    <div class="card" style="text-align:center"><div style="font-size:1.5rem">⚽</div><div style="font-size:1.2rem;font-weight:800;color:#EF4444">€0–700</div><div style="font-size:.72rem;color:var(--muted)">Futebol (La Liga + UCL)</div></div>
+  </div>
+</div>
+
+<!-- ── TAB LOGÍSTICA ── -->
+<div class="section" id="tab-logistica">
+
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-title">✈️ Voos + Trens Internos — A Reservar</div>
+    <div style="overflow-x:auto">
+      <table class="transport-table">
+        <tr><th>Dia</th><th>Data</th><th>Trecho</th><th>Companhia</th><th>Horário Sugerido</th><th>Custo Est./pessoa</th><th>Status</th></tr>
+        <tr><td>3</td><td>23/Out Sex</td><td>🛫 PMI → LIS</td><td>Vueling / Ryanair</td><td>~15:30–17:00</td><td>€30–60</td><td><span class="status-badge s-pending">RESERVAR</span></td></tr>
+        <tr><td>9</td><td>29/Out Qui</td><td>🛫 OPO → CDG</td><td>Ryanair / Transavia</td><td>~15:00–17:00</td><td>€25–55</td><td><span class="status-badge s-pending">RESERVAR</span></td></tr>
+        <tr><td>12</td><td>01/Nov Dom</td><td>🚆 Paris → Londres</td><td>Eurostar</td><td>16:30 (chegar 45min antes)</td><td>€55–90</td><td><span class="status-badge s-pending">RESERVAR</span></td></tr>
+        <tr style="background:#D52B1E08"><td>15</td><td>04/Nov Qua</td><td>🛫 LHR → ZRH</td><td>EasyJet / Swiss / BA</td><td>~08:00–09:30</td><td>€40–80</td><td><span class="status-badge s-pending">RESERVAR</span></td></tr>
+        <tr style="background:#D52B1E08"><td>15</td><td>04/Nov Qua</td><td>🚆 Bernina Express Chur→Tirano</td><td>RhB (Ferrovia Rética)</td><td>12:05 Chur → 16:35 Tirano</td><td>CHF 60</td><td><span class="status-badge s-pending">RESERVAR rhb.ch</span></td></tr>
+        <tr style="background:#D52B1E08"><td>16</td><td>05/Nov Qui</td><td>🚆 Tirano → Roma (via Milão)</td><td>Trenord + Trenitalia</td><td>~08:00 → ~14:00</td><td>€25–40</td><td><span class="status-badge s-pending">RESERVAR</span></td></tr>
+        <tr><td>18</td><td>07/Nov Sáb</td><td>🛫 FCO → BCN</td><td>Vueling / Ryanair / ITA</td><td>~09:00–11:00</td><td>€40–70</td><td><span class="status-badge s-pending">RESERVAR</span></td></tr>
+        <tr><td>20</td><td>09/Nov Seg</td><td>🛫 BCN → PMI</td><td>Vueling / Ryanair</td><td>~08:00–10:00</td><td>€25–55</td><td><span class="status-badge s-pending">RESERVAR</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-title">✅ Checklist de Reservas</div>
+    <div id="checklist"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🚇 Transporte Local por Cidade</div>
+    <div style="overflow-x:auto">
+      <table class="transport-table">
+        <tr><th>Cidade</th><th>Modal principal</th><th>Custo unitário</th><th>Dica</th></tr>
+        <tr><td>🇪🇸 Palma</td><td>Bus EMT + a pé</td><td>€1,75</td><td>Centro histórico todo a pé</td></tr>
+        <tr><td>🇵🇹 Lisboa</td><td>Metro + Elétrico 28</td><td>€1,65 / €3,50</td><td>Andanta Card ou Navegante</td></tr>
+        <tr><td>🇵🇹 Porto</td><td>Metro + a pé</td><td>€1,50</td><td>Baixa e Ribeira a pé</td></tr>
+        <tr><td>🇫🇷 Paris</td><td>Metro</td><td>€1,90</td><td>Navigo Easy + recarga</td></tr>
+        <tr><td>🇬🇧 Londres</td><td>Tube (Metro)</td><td>£2,50–3,00</td><td>Cartão contactless — mais barato</td></tr>
+        <tr style="background:#D52B1E08"><td>🇨🇭 Zurique/Chur</td><td>Trem SBB + RhB</td><td>CHF 3–5 local</td><td>Swiss Travel Pass pode valer para 1 dia</td></tr>
+        <tr><td>🇮🇹 Roma</td><td>Metro A/B + a pé</td><td>€1,50</td><td>Leonardo Express FCO↔Termini €14</td></tr>
+        <tr><td>🇪🇸 Barcelona</td><td>Metro L9</td><td>€6,15 (aeroporto)</td><td>T-Casual 10 viagens €12,15</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ── TAB DESTAQUES ── -->
+<div class="section" id="tab-especiais">
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-bottom:24px">
+    <div class="special-card disney">
+      <div class="special-big-icon">🎃🏰</div>
+      <div class="special-title">Disneyland Paris</div>
+      <div class="special-date">31 de Outubro 2026 — Sábado</div>
+      <div class="special-desc">O Dia das Bruxas mais mágico possível. Decoração temática, parade de Halloween, show noturno no Castelo.</div>
+      <ul class="special-list">
+        <li>Phantom Manor — a mansão assombrada europeia</li>
+        <li>Space Mountain Mission 2 — adrenalina total</li>
+        <li>Halloween Parade pela Main Street 15:00</li>
+        <li>Disney Illuminations — show de projeções 21:00</li>
+        <li>Avengers Campus — Spider-Man AR</li>
+      </ul>
+      <div class="cost-badge">🎟️ €85–105/pessoa · RER A 45min de Paris</div>
+    </div>
+
+    <div class="special-card bernina">
+      <div class="special-big-icon">🏔️🚆</div>
+      <div class="special-title">Bernina Express — Suíça</div>
+      <div class="special-date">04 de Novembro 2026 — Quarta-feira</div>
+      <div class="special-desc">O trem panorâmico mais espetacular da Europa. Patrimônio UNESCO. 4 horas de Alpes, viadutos, neve e silêncio absoluto.</div>
+      <ul class="special-list">
+        <li>Viaduto espiral de Brusio — a curva mais fotogénica dos Alpes</li>
+        <li>Passo Bernina 2.253m — ponto mais alto da linha</li>
+        <li>55 pontes · 196 pontos de interesse · vista 360°</li>
+        <li>Neve em novembro — paisagem de conto de fadas</li>
+        <li>Reservar assento panorâmico com antecedência!</li>
+      </ul>
+      <div class="cost-badge">🚆 CHF 60/pessoa · rhb.ch · Chur 12:05 → Tirano 16:35</div>
+    </div>
+
+    <div class="special-card football-laliga">
+      <div class="special-big-icon">⚽🏟️</div>
+      <div class="special-title">La Liga — Camp Nou</div>
+      <div class="special-date">07 de Novembro 2026 — Sábado</div>
+      <div class="special-desc">FC Barcelona no maior estádio da Europa (99.354 lugares). Sábado = dia principal da La Liga espanhola.</div>
+      <ul class="special-list">
+        <li>Camp Nou — experiência inesquecível</li>
+        <li>Metro L5 → Collblanc (15min do centro)</li>
+        <li>Pubs ao redor do estádio — ambiente épico</li>
+        <li>Verificar calendário La Liga em agosto/2026</li>
+        <li>Alternativa: Espanyol no RCDE Stadium</li>
+      </ul>
+      <div class="cost-badge">🎟️ €60–200/pessoa (revenda) · fcbarcelona.com</div>
+    </div>
+
+    <div class="special-card football-ucl">
+      <div class="special-big-icon">⚽👑</div>
+      <div class="special-title">Champions League — Londres</div>
+      <div class="special-date">03 de Novembro 2026 — Terça-feira</div>
+      <div class="special-desc">Terças e quartas = noites da Champions League. Londres tem 3 clubes habituais: Arsenal, Chelsea, Tottenham.</div>
+      <ul class="special-list">
+        <li>Arsenal (Emirates) — Tube Piccadilly → Holloway Rd</li>
+        <li>Chelsea (Stamford Bridge) — Tube District → Fulham Broadway</li>
+        <li>Tottenham — Tube Victoria → Seven Sisters</li>
+        <li>Verificar calendário UCL agosto/2026</li>
+      </ul>
+      <div class="cost-badge">🎟️ £50–120/pessoa (revenda)</div>
+    </div>
+  </div>
+
+  <!-- Momentos únicos -->
+  <div class="card">
+    <div class="card-title">✨ Momentos Únicos da Viagem</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:8px">
+      <div style="background:var(--card2);border-radius:10px;padding:16px"><div style="font-size:1.5rem">🚂</div><div style="font-weight:700;margin:6px 0;font-size:.9rem">Trem Histórico de Sóller</div><div style="font-size:.75rem;color:var(--muted)">Madeira de 1912 atravessando a Serra de Tramuntana em Mallorca</div></div>
+      <div style="background:var(--card2);border-radius:10px;padding:16px"><div style="font-size:1.5rem">📿</div><div style="font-weight:700;margin:6px 0;font-size:.9rem">Livraria Lello — Porto</div><div style="font-size:.75rem;color:var(--muted)">Uma das mais belas do mundo. Inspiração para Harry Potter</div></div>
+      <div style="background:var(--card2);border-radius:10px;padding:16px"><div style="font-size:1.5rem">🗼</div><div style="font-weight:700;margin:6px 0;font-size:.9rem">Torre Eiffel Piscando</div><div style="font-size:.75rem;color:var(--muted)">5 minutos de luz a cada hora cheia — ver do Trocadéro</div></div>
+      <div style="background:var(--card2);border-radius:10px;padding:16px"><div style="font-size:1.5rem">🏰</div><div style="font-weight:700;margin:6px 0;font-size:.9rem">Palácio da Pena — Sintra</div><div style="font-size:.75rem;color:var(--muted)">Conto de fadas na floresta. UNESCO. Azul, vermelho, amarelo</div></div>
+      <div style="background:var(--card2);border-radius:10px;padding:16px;border:1px solid #D52B1E44"><div style="font-size:1.5rem">🏔️</div><div style="font-weight:700;margin:6px 0;font-size:.9rem">Bernina Express nos Alpes</div><div style="font-size:.75rem;color:var(--muted)">4h de trem panorâmico pela Suíça. UNESCO. Neve, viadutos, silêncio total nos Alpes</div></div>
+      <div style="background:var(--card2);border-radius:10px;padding:16px"><div style="font-size:1.5rem">🏟️</div><div style="font-weight:700;margin:6px 0;font-size:.9rem">Coliseu de Roma ao Amanhecer</div><div style="font-size:.75rem;color:var(--muted)">Chegar às 08:45 — 2.000 anos de história sem multidão</div></div>
+      <div style="background:var(--card2);border-radius:10px;padding:16px"><div style="font-size:1.5rem">⛪</div><div style="font-weight:700;margin:6px 0;font-size:.9rem">Sagrada Família</div><div style="font-size:.75rem;color:var(--muted)">Em construção desde 1882. Colunas como árvores. Gaudí. Único no mundo</div></div>
+      <div style="background:var(--card2);border-radius:10px;padding:16px"><div style="font-size:1.5rem">🌅</div><div style="font-weight:700;margin:6px 0;font-size:.9rem">Bunkers del Carmel — BCN</div><div style="font-size:.75rem;color:var(--muted)">Panorama 360° de Barcelona ao pôr do sol. O segredo da cidade</div></div>
+      <div style="background:var(--card2);border-radius:10px;padding:16px"><div style="font-size:1.5rem">🌊</div><div style="font-weight:700;margin:6px 0;font-size:.9rem">Dia Livre em Mallorca</div><div style="font-size:.75rem;color:var(--muted)">10/Nov sem agenda. Praia, passeio ou não fazer nada. Merecido!</div></div>
+    </div>
+  </div>
+
+  <!-- Status dos arquivos -->
+  <div class="card" style="margin-top:20px">
+    <div class="card-title">📁 Arquivos do Projeto — Rev.02</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-top:8px">
+      <div style="background:var(--card2);border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:.78rem">📅 calendario_viagem_rev05.md</span><span style="font-size:.65rem;background:#2ED57320;color:#2ED573;border-radius:10px;padding:2px 8px">ATUAL</span></div>
+      <div style="background:var(--card2);border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:.78rem">🇪🇸 roteiro_mallorca_horario_rev01.md</span><span style="font-size:.65rem;background:#2ED57320;color:#2ED573;border-radius:10px;padding:2px 8px">ATUAL</span></div>
+      <div style="background:var(--card2);border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:.78rem">🇵🇹 roteiro_lisboa_horario_rev01.md</span><span style="font-size:.65rem;background:#2ED57320;color:#2ED573;border-radius:10px;padding:2px 8px">ATUAL</span></div>
+      <div style="background:var(--card2);border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:.78rem">🇵🇹 roteiro_porto_horario_rev00.md</span><span style="font-size:.65rem;background:#2ED57320;color:#2ED573;border-radius:10px;padding:2px 8px">VÁLIDO</span></div>
+      <div style="background:var(--card2);border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:.78rem">🇫🇷 roteiro_paris_horario_rev00.md</span><span style="font-size:.65rem;background:#2ED57320;color:#2ED573;border-radius:10px;padding:2px 8px">VÁLIDO</span></div>
+      <div style="background:var(--card2);border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:.78rem">🇬🇧 roteiro_londres_horario_rev00.md</span><span style="font-size:.65rem;background:#2ED57320;color:#2ED573;border-radius:10px;padding:2px 8px">VÁLIDO</span></div>
+      <div style="background:var(--card2);border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:.78rem">🇮🇹 roteiro_roma_horario_rev02.md</span><span style="font-size:.65rem;background:#2ED57320;color:#2ED573;border-radius:10px;padding:2px 8px">ATUAL</span></div>
+      <div style="background:var(--card2);border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:.78rem">🇨🇭 roteiro_suica_bernina_rev00.md</span><span style="font-size:.65rem;background:#2ED57320;color:#2ED573;border-radius:10px;padding:2px 8px">ATUAL</span></div>
+      <div style="background:var(--card2);border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:.78rem">🏟️ roteiro_barcelona_horario_rev00.md</span><span style="font-size:.65rem;background:#004D9840;color:#60a5fa;border-radius:10px;padding:2px 8px">VÁLIDO</span></div>
+      <div style="background:var(--card2);border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border:1px solid #D52B1E44"><span style="font-size:.78rem">🌐 roteiro_dashboard_rev02.html</span><span style="font-size:.65rem;background:#D52B1E20;color:#ff8080;border-radius:10px;padding:2px 8px">ESTE ARQ.</span></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<footer>Orion (AIOX Master) — Projeto Roteiro Europa 2026 · Rev.02 · Gerado em Abril 2026<br>
+GRU→BOG→MAD→PMI · 21/Out–11/Nov 2026 · Mallorca · Portugal · França · Inglaterra · Suíça 🏔️ · Itália · Barcelona</footer>
+
+<script>
+// ── COUNTDOWN ──
+function countdown(){
+  const dep=new Date('2026-10-21T12:45:00');
+  const now=new Date();
+  const d=Math.ceil((dep-now)/(1000*60*60*24));
+  document.getElementById('countdown').textContent=d>0?d:'Já chegou!';
+}
+countdown();setInterval(countdown,60000);
+
+// ── TABS ──
+function showTab(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ── PIPELINE ──
+const days=[
+  {n:1,date:'21/Out',icon:'✈️',city:'Mallorca',cl:'mallorca',tip:'Chegada MAD→PMI 12:45'},
+  {n:2,date:'22/Out',icon:'🏙️',city:'Palma',cl:'mallorca',tip:'Catedral La Seu · Santa Catalina'},
+  {n:3,date:'23/Out',icon:'🚂',city:'Sóller→LIS',cl:'mallorca',tip:'Trem Sóller · PMI→LIS tarde'},
+  {n:4,date:'24/Out',icon:'⛵',city:'Lisboa',cl:'portugal',tip:'Belém · Jerónimos · Torre'},
+  {n:5,date:'25/Out',icon:'🏰',city:'Lisboa',cl:'portugal',tip:'Alfama · Castelo · Bonde 28'},
+  {n:6,date:'26/Out',icon:'🏯',city:'Sintra',cl:'portugal',tip:'Palácio da Pena · Quinta Regaleira'},
+  {n:7,date:'27/Out',icon:'🚆',city:'Porto',cl:'portugal',tip:'Livraria Lello · Ribeira · Francesinha'},
+  {n:8,date:'28/Out',icon:'🍷',city:'Porto',cl:'portugal',tip:'Caves do Vinho · Gaia · Foz Douro'},
+  {n:9,date:'29/Out',icon:'✈️',city:'→Paris',cl:'portugal',tip:'OPO→CDG · Île de la Cité'},
+  {n:10,date:'30/Out',icon:'🗼',city:'Paris',cl:'franca',tip:'Paris · Seine · Quartier Latin'},
+  {n:11,date:'31/Out',icon:'🎃',city:'DISNEY!',cl:'disney',tip:'🎃 Halloween Special · Phantom Manor · Parade'},
+  {n:12,date:'01/Nov',icon:'🚆',city:'→Londres',cl:'franca',tip:'Eiffel · Champs · Eurostar 16:30'},
+  {n:13,date:'02/Nov',icon:'👑',city:'Londres',cl:'inglaterra',tip:'Westminster · Big Ben · Pub'},
+  {n:14,date:'03/Nov',icon:'⚽',city:'Londres',cl:'inglaterra',tip:'Tower of London · UCL noite?'},
+  {n:15,date:'04/Nov',icon:'🏔️',city:'Suíça',cl:'suica',tip:'LHR→ZRH · Bernina Express Chur→Tirano 4h!'},
+  {n:16,date:'05/Nov',icon:'🚆',city:'→Roma',cl:'suica',tip:'Tirano→Milão→Roma · Fontana di Trevi noite'},
+  {n:17,date:'06/Nov',icon:'🏟️',city:'Roma',cl:'italia',tip:'Coliseu + Fórum + Pantheon + Navona'},
+  {n:18,date:'07/Nov',icon:'⚽',city:'→BCN',cl:'barcelona',tip:'FCO→BCN · La Liga Camp Nou!'},
+  {n:19,date:'08/Nov',icon:'🏗️',city:'Barcelona',cl:'barcelona',tip:'Sagrada Família · Gothic · Barceloneta'},
+  {n:20,date:'09/Nov',icon:'✈️',city:'→PMI',cl:'barcelona',tip:'BCN→PMI · Regresso Mallorca'},
+  {n:21,date:'10/Nov',icon:'🌊',city:'Mallorca',cl:'mallorca',tip:'Dia LIVRE · Praia · Sem pressão'},
+  {n:22,date:'11/Nov',icon:'✈️',city:'Partida',cl:'partida',tip:'PMI→MAD 22:00 · Retorno Brasil'},
+];
+const pipe=document.getElementById('mini-pipeline');
+days.forEach(d=>{
+  pipe.innerHTML+=`<div class="pipe-day tooltip-wrap ${d.cl}">
+    <div class="day-num">${d.n}</div>
+    <div class="day-date">${d.date}</div>
+    <div class="day-icon">${d.icon}</div>
+    <div class="day-city">${d.city}</div>
+    <div class="tooltip">📍 Dia ${d.n}<br>${d.tip}</div>
+  </div>`;
+});
+
+// ── BUDGET BARS ──
+const destBars=[
+  {label:'🇪🇸 Mallorca (ida+retorno)',min:700,max:1160,color:'#F7941D'},
+  {label:'🇵🇹 Portugal (Lisboa+Porto)',min:1012,max:1577,color:'#00C65E'},
+  {label:'🇫🇷 França (Paris+Disney)',min:904,max:1290,color:'#4C8BEF'},
+  {label:'🇬🇧 Inglaterra (Londres)',min:565,max:1071,color:'#EF4444'},
+  {label:'🇨🇭 Suíça (Bernina Express)',min:200,max:350,color:'#D52B1E'},
+  {label:'🇮🇹 Itália (Roma)',min:500,max:780,color:'#FF6B35'},
+  {label:'🏟️ Barcelona',min:548,max:1062,color:'#004D98'},
+];
+const catBars=[
+  {label:'🏨 Hospedagem (21 noites)',min:1200,max:1900,color:'#60a5fa'},
+  {label:'🍽️ Alimentação (22 dias)',min:900,max:1300,color:'#00C65E'},
+  {label:'✈️ Voos internos (8 trechos)',min:650,max:950,color:'#4C8BEF'},
+  {label:'🎟️ Ingressos e atrações',min:400,max:700,color:'#F7941D'},
+  {label:'🚇 Transportes locais + trens',min:350,max:550,color:'#FF6B35'},
+  {label:'⚽ Futebol (La Liga + UCL)',min:0,max:700,color:'#EF4444'},
+];
+const maxTotal=6800;
+function renderBars(arr,elId){
+  const el=document.getElementById(elId);
+  arr.forEach(b=>{
+    const pct=Math.round((b.max/maxTotal)*100);
+    el.innerHTML+=`<div class="budget-bar-wrap">
+      <div class="budget-bar-label"><span>${b.label}</span><span style="color:${b.color};font-weight:700">€${b.min.toLocaleString()}–${b.max.toLocaleString()}</span></div>
+      <div class="budget-bar-track"><div class="budget-bar-fill" style="width:${pct}%;background:${b.color}"></div></div>
+    </div>`;
+  });
+}
+renderBars(destBars,'budget-bars-dest');
+renderBars(catBars,'budget-bars-cat');
+
+// ── CHECKLIST ──
+const items=[
+  {t:'ETA Reino Unido',s:'gov.uk/apply-for-an-eta · £10/pessoa',p:'alta',pr:'FAZER AGORA'},
+  {t:'Ingressos Disneyland Paris (31/Out)',s:'disneylandparis.com · 2–3 meses antes',p:'alta',pr:'PRIORIDADE'},
+  {t:'Eurostar Paris→Londres (01/Nov)',s:'eurostar.com · reservar com 3–4 meses antes',p:'alta',pr:'PRIORIDADE'},
+  {t:'Bernina Express (04/Nov) — assento panorâmico',s:'rhb.ch · Chur 12:05→Tirano 16:35 · CHF 60/pessoa',p:'alta',pr:'URGENTE'},
+  {t:'Voo LHR→ZRH (04/Nov)',s:'EasyJet / Swiss / British Airways · ~€40-80/pessoa',p:'alta',pr:'ABR–JUN'},
+  {t:'Voo PMI→LIS (23/Out)',s:'Vueling ou Ryanair · ~€30-60/pessoa',p:'alta',pr:'ABR–JUN'},
+  {t:'Voo OPO→CDG (29/Out)',s:'Ryanair / Transavia · ~€25–55/pessoa',p:'alta',pr:'ABR–JUN'},
+  {t:'Voo FCO→BCN (07/Nov)',s:'Vueling / Ryanair · ~€40–70',p:'alta',pr:'ABR–JUN'},
+  {t:'Voo BCN→PMI (09/Nov)',s:'Vueling / Ryanair · ~€25–55',p:'alta',pr:'ABR–JUN'},
+  {t:'Alfa Pendular Lisboa→Porto (27/Out)',s:'cp.pt · ~€25–35/pessoa',p:'media',pr:'JUN–AGO'},
+  {t:'Trem Tirano→Roma via Milão (05/Nov)',s:'Trenord + Trenitalia · ~€25-40/pessoa',p:'media',pr:'SET–OUT'},
+  {t:'Coliseu + Fórum Romano Roma',s:'coopculture.it · €18/pessoa · reservar 1–2 meses antes',p:'media',pr:'SET–OUT'},
+  {t:'Sagrada Família Barcelona',s:'sagradafamilia.org · €26–36/pessoa',p:'media',pr:'AGO–SET'},
+  {t:'La Liga Camp Nou (07/Nov Sáb)',s:'fcbarcelona.com · verificar calendário ago/2026',p:'media',pr:'AGO 2026'},
+  {t:'UCL Londres (03/Nov Ter)',s:'Site oficial do clube · verificar ago/2026',p:'media',pr:'AGO 2026'},
+  {t:'Hotel aeroporto Barajas (11/Nov noite)',s:'Conexão Madrid overnight · MAD→BOG 06:35',p:'media',pr:'SET–OUT'},
+];
+const cl=document.getElementById('checklist');
+items.forEach((item,i)=>{
+  cl.innerHTML+=`<div class="booking-item">
+    <div class="check" id="chk${i}" onclick="toggleCheck(${i})"></div>
+    <div class="booking-info">
+      <div class="booking-title">${item.t}</div>
+      <div class="booking-sub">${item.s}</div>
+    </div>
+    <span class="booking-priority ${item.p==='alta'?'p-alta':'p-media'}">${item.pr}</span>
+  </div>`;
+});
+function toggleCheck(i){
+  const c=document.getElementById('chk'+i);
+  c.classList.toggle('done');
+  c.innerHTML=c.classList.contains('done')?'✓':'';
+}
+</script>
+</body>
+</html>
